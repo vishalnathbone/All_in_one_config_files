@@ -1,0 +1,90 @@
+Quickest Way: SonarQube with Docker
+
+Download Docker Desktop if not installed.
+
+docker run -d --name sonarqube -p 9000:9000 sonarqube:lts-community
+ //This starts SonarQube on:9000 
+ http://localhost:9000
+
+Default login:
+  Username: admin
+  Password: admin
+
+Setup for ReactJS Project
+
+	Install Sonar Scanner
+		npm install -g sonarqube-scanner
+
+Create sonar-project.properties
+		sonar.projectKey=my-react-app
+		sonar.projectName=My React App
+		sonar.projectVersion=0.0.0
+		
+		sonar.sources=src
+		sonar.sourceEncoding=UTF-8
+		
+		sonar.tests=src
+		sonar.test.inclusions=**/*.test.js,**/*.test.tsx
+		sonar.exclusions=node_modules/**,dist/**
+		
+		sonar.host.url=http://localhost:9000
+		sonar.login=YOUR_TOKEN
+		sonar.typescript.tsconfigPath=tsconfig.json
+		sonar.javascript.lcov.reportPaths=coverage/lcov.info
+
+
+Generate Token
+	Inside SonarQube:
+		My Account → Security → Generate Token
+	Run Scan
+		sonar-scanner
+
+For React + TypeScript
+	sonar.typescript.tsconfigPath=tsconfig.json
+
+For Test Coverage (Recommended)
+	If using Jest:
+		npm test -- --coverage
+	Then add:
+		sonar.javascript.lcov.reportPaths=coverage/lcov.info
+________________________________________
+
+Enterprise Setup (Recommended)
+
+For company projects:
+	React App → GitHub/GitLab/Jenkins → SonarQube Server
+
+CI Pipeline:
+	npm install
+	npm test --coverage
+	npm run build
+	sonar-scanner
+
+If You Use Vite + React
+Use:
+sonar.sources=src
+sonar.exclusions=node_modules/**,dist/**
+
+If Using Vite + Vitest
+
+Install coverage plugin:
+	npm i -D @vitest/coverage-v8
+
+Update vitest.config.ts:
+test: {
+  coverage: {
+    reporter: ['text', 'lcov']
+  }
+}
+
+
+Run:
+npm run test -- --coverage
+Then Sonar config:
+sonar.javascript.lcov.reportPaths=coverage/lcov.info
+	
+
+
+
+
+
